@@ -119,7 +119,10 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
     <li>2026년 12월 22일 오후 2시 32분에 저장한 대화 기준이에요.</li></ul></div>
 </div></section>
 <style>
-.no{display:inline-block;width:1.7em;font:700 24px/1 var(--num);color:var(--soft)}.rk tr:first-child .no,.rk tr:first-child td b{color:var(--lime)}
+.no{display:inline-block;width:1.7em;font:700 24px/1 var(--num);color:var(--soft)}.one .no,.one td b{color:var(--lime);text-shadow:0 0 6px #d7f43899,0 0 22px #d7f438}
+.one td:not(.c){background:linear-gradient(#d7f4381f,#d7f4381f) var(--bg)!important}.one td{border-block:1px solid var(--lime)!important}
+.one .mb span{box-shadow:0 0 22px #d7f43899}.one .mb i{background:linear-gradient(100deg,var(--lime) 40%,#fff 50%,var(--lime) 60%) 100%/300% 100%;animation:shine 2.8s linear infinite}
+@keyframes shine{to{background-position:0 0}}
 .rk th,.rk td{border:0;padding:6px 8px;vertical-align:middle}
 .rk th:first-child,.rk td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;white-space:nowrap}
 .rk td:nth-child(2){min-width:130px;width:32%}.rk .c{text-align:center;white-space:nowrap;min-width:44px}
@@ -376,7 +379,7 @@ function drawB(){
   $("attS").textContent=rated?`${nm}, 명단이 확인된 ${F.length}경기 기준이에요. 상위 3명은 ${top}.`:`${nm}은 명단이 글로 남아 있지 않아 참석률을 낼 수 없어요. 아래는 ${sc.length}경기 중 골·MOM·일부 명단에 이름이 나온 횟수예요.`;
   $("att").tHead.innerHTML=`<tr><th>이름</th><th>${rated?"참석률":"이름이 나온 경기"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr>`;
   const mx=Math.max(1,...on.map(r=>r.seen));
-  $("att").tBodies[0].innerHTML=on.map(r=>`<tr><td class="n"><b>${esc(r.n)}</b>${r.late===null?"":`<small>${dt(r.first).slice(0,5)}부터 ${Math.round(r.late)}%</small>`}</td><td class="m"><div class="mb">${rated?`<b>${Math.round(r.rate)}%</b><span><i style="width:${r.rate}%"></i></span><small>${r.a}/${F.length}</small>`:`<b>${r.seen}회</b><span><i style="width:${r.seen/mx*100}%;background:var(--draw)"></i></span>`}</div></td>${cols.map(([k])=>{
+  $("att").tBodies[0].innerHTML=on.map(r=>`<tr${(rated?r.rate===on[0].rate:r.seen===on[0].seen)?' class="one"':""}><td class="n"><b>${esc(r.n)}</b>${r.late===null?"":`<small>${dt(r.first).slice(0,5)}부터 ${Math.round(r.late)}%</small>`}</td><td class="m"><div class="mb">${rated?`<b>${Math.round(r.rate)}%</b><span><i style="width:${r.rate}%"></i></span><small>${r.a}/${F.length}</small>`:`<b>${r.seen}회</b><span><i style="width:${r.seen/mx*100}%;background:var(--draw)"></i></span>`}</div></td>${cols.map(([k])=>{
     const q=sc.filter(m=>m.d.startsWith(k)),qf=q.filter(m=>m.full);
     if(!qf.length){const c=q.filter(m=>m.p.includes(r.i)).length;return `<td class="c part">${c?(mB?"확인":c+"회"):"–"}</td>`}
     const c=qf.filter(m=>m.p.includes(r.i)).length,v=c/qf.length;
@@ -399,7 +402,7 @@ function rank(f,id,u,word){
     const next=rows.filter(r=>r.v<mx).slice(0,3).map(r=>`${r.n} ${r.v}${u}`).join(", ");
     $(id+"S").textContent=(next?`다음은 ${next} 순이에요.`:"")+(f==="g"?` 용병 ${sum(l,f,-1)}골, 상대 자책골 ${sum(l,f,-2)}골은 따로 셌어요.`:"");
     let rk=0;
-    $(id+"T").innerHTML=`<thead><tr><th>순위</th><th>${f==="g"?"득점":"MOM"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr></thead><tbody>`+rows.map((r,i)=>{if(!i||rows[i-1].v!==r.v)rk=i+1;return `<tr><td><span class="no">${String(rk).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td><div class="mb"><b>${r.v}${u}</b><span><i style="width:${r.v/mx*100}%"></i></span>${f==="g"?`<small>${r.d}경기</small>`:""}</div></td>${cols.map(([k])=>{const v=sum(l.filter(m=>m.d.startsWith(k)),f,r.i);return `<td class="c"${v?"":' style="color:var(--soft)"'}>${v||"–"}</td>`}).join("")}</tr>`}).join("")+"</tbody>";
+    $(id+"T").innerHTML=`<thead><tr><th>순위</th><th>${f==="g"?"득점":"MOM"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr></thead><tbody>`+rows.map((r,i)=>{if(!i||rows[i-1].v!==r.v)rk=i+1;return `<tr${rk<2?' class="one"':""}><td><span class="no">${String(rk).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td><div class="mb"><b>${r.v}${u}</b><span><i style="width:${r.v/mx*100}%"></i></span>${f==="g"?`<small>${r.d}경기</small>`:""}</div></td>${cols.map(([k])=>{const v=sum(l.filter(m=>m.d.startsWith(k)),f,r.i);return `<td class="c"${v?"":' style="color:var(--soft)"'}>${v||"–"}</td>`}).join("")}</tr>`}).join("")+"</tbody>";
   };
   chips($(id+"Y"),"전체",draw);draw("전체");
 }
@@ -419,8 +422,8 @@ const imp=y=>{
   const E=R.filter(r=>r.v[1]>=20).map(r=>({n:r.n,f:r.v[2]/r.v[1],a:r.v[3]/r.v[1]})).sort((a,b)=>b.f-b.a-a.f+a.a).slice(0,10);
   const nm=y==="전체"?"2025~2026년":y+"년",df=x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(2);
   $("iH").textContent=`${nm} 수비 1위 ${D[0].n}, 출전 효과 1위 ${E[0].n}`;
-  $("iD").innerHTML=`<thead><tr><th>순위</th><th>무실점 쿼터</th><th>쿼터당 실점</th></tr></thead><tbody>`+D.map((r,i)=>`<tr><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${f1(r.c)}%</td><td>${r.a.toFixed(2)}</td></tr>`).join("")+"</tbody>";
-  $("iE").innerHTML=`<thead><tr><th>순위</th><th>득점</th><th>실점</th><th>득실차</th></tr></thead><tbody>`+E.map((r,i)=>`<tr><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${r.f.toFixed(2)}</td><td>${r.a.toFixed(2)}</td><td class="${cls(r.f-r.a)}">${df(r.f-r.a)}</td></tr>`).join("")+"</tbody>";
+  $("iD").innerHTML=`<thead><tr><th>순위</th><th>무실점 쿼터</th><th>쿼터당 실점</th></tr></thead><tbody>`+D.map((r,i)=>`<tr${i?"":' class="one"'}><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${f1(r.c)}%</td><td>${r.a.toFixed(2)}</td></tr>`).join("")+"</tbody>";
+  $("iE").innerHTML=`<thead><tr><th>순위</th><th>득점</th><th>실점</th><th>득실차</th></tr></thead><tbody>`+E.map((r,i)=>`<tr${i?"":' class="one"'}><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${r.f.toFixed(2)}</td><td>${r.a.toFixed(2)}</td><td class="${cls(r.f-r.a)}">${df(r.f-r.a)}</td></tr>`).join("")+"</tbody>";
 };
 chips($("iY"),"전체",imp);$("iY").querySelectorAll('[data-y="2023"],[data-y="2024"]').forEach(b=>b.remove());imp("전체");
 const VW=["winloss","attend","goalV","formV","momV","impV"],HS=["#record","#attendance","#goals","#formation","#mom","#impact"];
