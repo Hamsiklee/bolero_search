@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볼레로 FC 전력분석실</title>
+<meta name="description" content="볼레로 FC 경기 승률과 개인별 참석률">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#010a13;--bg2:#0a1428;--panel:#0f1d33;--gold:#c8aa6e;--goldd:#785a28;--ink:#f0e6d2;--soft:#a9a595;--win:#0aa89c;--draw:#8a93a5;--loss:#e84057;--recent:#a9802f;--teal:#0ac8b9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--bg2),var(--bg) 900px);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,5vw,38px)}h3{font-size:22px;margin:32px 0 6px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,48px) max(3vw,16px)}
+p{margin:6px 0 0;max-width:44em}.s{color:var(--soft);font-size:14px}
+.frame{background:linear-gradient(var(--panel),#091428);border:1px solid var(--goldd)}
+button,select,input{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;align-items:center}
+.chips button,.chips select,.more{background:#0a1428;border:1px solid var(--goldd);padding:0 16px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--gold);color:#010a13;border-color:var(--gold)}
+.chips label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.chips input{accent-color:var(--teal);width:20px;min-height:20px;height:20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end;margin-top:22px}
+.top b.big{font-family:"Black Han Sans";font-weight:400;font-size:clamp(64px,13vw,112px);line-height:.9;color:var(--ink);font-variant-numeric:tabular-nums}
+.top b.big small{font-size:.45em;color:var(--gold)}
+.wdl{display:flex;gap:2px;height:22px}.wdl i{display:block}
+.wdl i:first-child{border-radius:4px 0 0 4px}.wdl i:last-child{border-radius:0 4px 4px 0}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:8px}
+.keys span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-1px}
+.keys.ln span::before{height:3px;width:18px;vertical-align:4px}
+.plot{position:relative;margin-top:10px;padding:14px 8px 6px}
+.plot svg{display:block;width:100%;height:290px;touch-action:pan-y}
+.plot text{fill:var(--soft);font-size:13px;font-family:"Noto Sans KR",sans-serif}
+.tip{position:absolute;pointer-events:none;background:#010a13;border:1px solid var(--gold);padding:8px 12px;font-size:13px;line-height:1.5;width:max-content;max-width:230px;z-index:3;top:10px}
+.tip b{font-size:16px;display:block}
+.yr{display:grid;grid-template-columns:54px minmax(0,1fr) 122px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #c8aa6e22}
+.yr>b{font-size:16px}.yr .wdl{height:26px}.yr .wdl i{font-style:normal;font-size:13px;font-weight:700;color:#010a13;text-align:center;line-height:26px;overflow:hidden}
+.yr .rt{text-align:right;white-space:nowrap;line-height:1.25}.yr .rt b{font-size:20px;font-variant-numeric:tabular-nums}.yr .rt small{display:block;font-size:13px;color:var(--soft)}
+.up{color:#3fd9cd}.dn{color:#ff7d8d}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--gold);text-align:left;font-weight:700;white-space:nowrap}
+th,td{padding:9px 8px;border-bottom:1px solid #c8aa6e22;vertical-align:top}
+#list td:nth-child(1),#list td:nth-child(3){white-space:nowrap}
+#list td small{display:block;color:var(--soft);font-size:13px;line-height:1.45}
+#list td:nth-child(n+3),#list th:nth-child(n+3){text-align:right}
+.r{display:inline-block;width:24px;text-align:center;font-weight:900;font-size:13px;color:#010a13;border-radius:3px;margin-left:8px}
+.r승{background:var(--win)}.r무{background:var(--draw)}.r패{background:var(--loss)}
+.more{width:100%;margin-top:12px}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}#list td,#list th{padding-inline:5px;font-size:14px}}
+</style>
+<style>
+.site{background:#010a13;border-bottom:1px solid var(--goldd);position:sticky;top:0;z-index:5}
+.site>div{max-width:980px;margin:0 auto;padding:10px max(3vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 clamp(21px,4vw,28px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;padding-bottom:8px}
+.brand svg{width:34px;height:40px;flex:none}
+.site nav{display:flex;gap:4px}
+.site nav a{color:var(--soft);text-decoration:none;font-weight:700;padding:10px 14px;min-height:46px;border-bottom:3px solid transparent}
+.site nav a[aria-current]{color:var(--ink);border-color:var(--gold)}
+@media(max-width:560px){.site nav{width:100%}.site nav a{flex:1;text-align:center}}
+[hidden]{display:none!important}
+</style>
+<header class="site"><div>
+  <div class="brand"><svg viewBox="0 0 46 54" aria-hidden="true"><path d="M3 4h40v22c0 14-9 22-20 26C12 48 3 40 3 26Z" fill="#111" stroke="#c8aa6e" stroke-width="3"/><path d="M12 8v34M23 8v40M34 8v34" stroke="#d4142f" stroke-width="5"/><circle cx="23" cy="26" r="11" fill="#c8aa6e" stroke="#111" stroke-width="2"/><text x="23" y="31" text-anchor="middle" font-family="Black Han Sans" font-size="15" fill="#111">B</text></svg>볼레로 FC 전력분석실</div>
+  <nav aria-label="메뉴"><a href="#record">승무패·승률</a><a href="#attendance">개인별 참석률</a></nav>
+</div></header>
+<main>
+<section id="winloss"><div class="wrap">
+  <h1 style="font-size:clamp(32px,6vw,50px)" id="head"></h1>
+  <div class="chips" id="yA" role="group" aria-label="전적 기간"></div>
+  <div class="top"><b class="big" id="rate"></b><div><div class="wdl" id="bar"></div><div class="keys" id="barK"></div><p class="s" id="sumS"></p></div></div>
+  <h3>승률 변화</h3>
+  <div class="keys ln s"><span style="--c:var(--win)">누적 승률</span><span style="--c:var(--recent)">최근 10경기 승률</span></div>
+  <div class="plot frame"><svg id="line" role="img" tabindex="0" aria-label="경기별 누적 승률과 최근 10경기 승률. 좌우 화살표로 경기를 옮겨 볼 수 있고, 같은 값이 아래 경기 목록에 있습니다."></svg><div class="tip" id="tip" hidden></div></div>
+  <p class="s">승률은 무승부를 포함한 전체 경기 수로 나눈 값이에요. 누적 승률은 5경기째부터 그렸어요.</p>
+  <h3 id="yrT"></h3><div id="yrs"></div>
+  <h3>경기 목록</h3>
+  <div class="chips" style="margin:8px 0"><input id="q" type="search" aria-label="경기 검색" placeholder="상대, 구장, MOM 검색" style="width:min(100%,320px);background:#0a1428;border:1px solid var(--goldd);padding:0 14px;height:44px"></div>
+  <table id="list"><thead><tr><th>날짜</th><th>상대</th><th>스코어</th><th>누적 승률</th></tr></thead><tbody></tbody></table>
+  <button class="more" id="more"></button>
+</div></section>
+
+<style>
+#attend{background:#010a13}
+#att{border-collapse:separate;border-spacing:0 2px}
+#att th,#att td{border:0;padding:6px 8px;vertical-align:middle}
+#att th:first-child,#att td:first-child{position:sticky;left:0;background:#010a13;z-index:1;white-space:nowrap}
+#att td.n b{display:block;line-height:1.3}#att td.n small{font-size:13px;color:var(--soft);line-height:1.2}
+#att td.m{min-width:150px;width:32%}
+.mb{display:flex;align-items:center;gap:8px}.mb b{width:44px;text-align:right;flex:none}.mb span{flex:1;height:12px;background:#ffffff12;border-radius:0 4px 4px 0}.mb i{display:block;height:100%;background:var(--win);border-radius:0 4px 4px 0}.mb small{color:var(--soft);font-size:13px;width:42px;flex:none;text-align:right}
+#att td.c,#att th.c{text-align:center;white-space:nowrap;min-width:46px}
+#att td.c{font-size:14px;border-left:2px solid #010a13}
+#att td.part{color:var(--soft);background:repeating-linear-gradient(135deg,#ffffff0d 0 4px,#0000 4px 8px)}
+@media(max-width:560px){#att td.m{min-width:0;width:auto}.mb span{display:none}#att th,#att td{padding-inline:5px}#att td.c,#att th.c{min-width:42px}.mb b{width:40px}.yr{grid-template-columns:42px minmax(0,1fr) 116px;gap:8px}}
+.note{border-top:1px solid var(--goldd);margin-top:28px;padding-top:16px}.note li{margin:6px 0}.note ul{padding-left:20px;margin:8px 0 0;font-size:15px;color:#cfc8b6}
+</style>
+<section id="attend"><div class="wrap">
+  <h2>개인별 참석률</h2>
+  <div class="chips" id="yB" role="group" aria-label="참석 기간"></div>
+  <div class="chips" style="margin-top:8px"><select id="mon" aria-label="월"></select><label><input type="checkbox" id="gst">게스트·단기 참가자 포함</label></div>
+  <p id="attS" style="margin:16px 0 10px"></p>
+  <div class="scroll"><table id="att"><thead></thead><tbody></tbody></table></div>
+  <p class="s" id="none"></p>
+  <div class="note"><h3 style="margin:0">이 숫자를 읽는 법</h3><ul>
+    <li><b>참석률</b>은 2025년 1월부터, 단톡방에 쿼터별 명단이 글로 남은 경기만 세었어요. 최종 명단에서 결석비가 부과된 사람은 뺐어요. 명단에 없어도 골이나 MOM 기록이 있으면 참석으로 봤어요.</li>
+    <li><b>2023·2024년</b>은 명단이 사진이나 투표로만 올라와서 글로 확인할 수 없어요. 빗금 칸의 “n회”는 골, MOM, 일부 명단에 이름이 나온 횟수라 실제 참석보다 적어요.</li>
+    <li><b>골키퍼</b>는 명단에서 빠진 날이 있어 실제보다 낮게 나올 수 있어요.</li>
+    <li><b>승무패</b>는 단톡방 결과 글의 표기를 따랐어요. 스코어 순서가 뒤집힌 글은 볼레로 점수가 앞에 오게 맞췄어요. 2026년 8월 17일 대회(준우승)는 경기별 점수가 없어 뺐어요.</li>
+    <li>결과가 글로 남지 않은 경기는 승률에 들어가지 않아요. 2023년 1월 말 이전 경기가 대부분 여기에 해당해요.</li>
+    <li>2026년 12월 22일 오후 2시 32분에 저장한 대화 기준이에요.</li></ul></div>
+</div></section>
+</main>
+<script>
+{
+const DATA={"P":["정영권","최웅현","장연호","차수환","이원형","김지호","박주원","이영섭","김종현","함경식","장민수","장동균","염제훈","양현모","조태문","백중기","손재우","이형호","강호","장승호","손승목","채경준","장사혁","이민호","김창환","노경민","김성열","김대현","최형호","황인주","한정현","안경수","홍민우","이상준","정충범","안태건","김아진","박윤혁","최서형","이세중","한로운","박창환","이상윤","박준석","김성국","김민규","김장현","박대현","유시현","이윤상","이주선","황준서","한재희","김동훈","신봉관","이준영","장진수","정준영","강성연","김성수","김민준","박준형","이성수","서상동","이정준","이재현","고창웅","김준영","이준혁","형아동","김태균","방재윤","박규영","안원철","김정재","김석환","유호준","송길호","조용범","송희국","김성준"],
+"M":[{"d":"2023-01-21","o":"상대 미상","v":"아차산배수지체육공원","f":null,"a":null,"r":"승","m":"","n":"결과 글 없음. 당일 대화의 “완승”으로 확인","p":[],"full":0},
+{"d":"2023-02-12","o":"상대 미상","v":"불암산스타디움","f":3,"a":1,"r":"승","m":"","n":"결과 글 없음. 당일 대화의 “3대1 승리”로 확인","p":[],"full":0},
+{"d":"2023-02-19","o":"패션FC","v":"하남종합운동장 보조구장","f":2,"a":2,"r":"무","m":"김성열","n":"","p":[1,26],"full":0},
+{"d":"2023-02-22","o":"FC스머프","v":"초안산 스포츠타운 구장","f":2,"a":3,"r":"패","m":"이영섭","n":"","p":[7,17,23],"full":0},
+{"d":"2023-02-26","o":"센세이션 크루","v":"성남 탄천변 운동장","f":2,"a":3,"r":"패","m":"이형호","n":"","p":[0,17,26],"full":0},
+{"d":"2023-03-12","o":"인세인FC","v":"성남 황송공원 축구장","f":4,"a":4,"r":"무","m":"김성열(LW)","n":"","p":[0,2,26],"full":0},
+{"d":"2023-03-19","o":"락FC","v":"삼육대학교 운동장","f":4,"a":2,"r":"승","m":"정충범(GK)","n":"","p":[0,2,34],"full":0},
+{"d":"2023-04-09","o":"락FC","v":"삼육대학교 운동장","f":4,"a":4,"r":"무","m":"최웅현(RW)","n":"","p":[0,1,23,26],"full":0},
+{"d":"2023-04-16","o":"UNO FC","v":"하남종합운동장 보조구장","f":4,"a":3,"r":"승","m":"장동균(CB)","n":"","p":[1,9,11,17],"full":0},
+{"d":"2023-05-01","o":"FC똘레랑스","v":"아차산 배수지 축구장","f":5,"a":2,"r":"승","m":"이형호(CM)","n":"","p":[0,17,23],"full":0},
+{"d":"2023-05-07","o":"독사FC","v":"대치 유수지 체육공원","f":6,"a":1,"r":"승","m":"장민수(CB)","n":"","p":[0,5,7,10,23],"full":0},
+{"d":"2023-05-14","o":"패션FC","v":"하남 종합운동장","f":3,"a":2,"r":"승","m":"이영섭(CB)","n":"","p":[7],"full":0},
+{"d":"2023-05-21","o":"FC무라타","v":"사릉 먹골구장","f":4,"a":1,"r":"승","m":"조태문(CM)","n":"","p":[0,1,2,5,7,9,10,14,33,34,37],"full":0},
+{"d":"2023-05-29","o":"그라시아FC","v":"성남 황송공원","f":2,"a":6,"r":"패","m":"황인주(CM)","n":"","p":[0,1,2,3,5,6,7,9,10,11,14,15,16,27,29],"full":0},
+{"d":"2023-06-04","o":"패션FC","v":"하남 종합운동장 보조구장B","f":3,"a":0,"r":"승","m":"박윤혁(LB)","n":"","p":[0,2,37],"full":0},
+{"d":"2023-06-11","o":"FC레알","v":"구리시 체육회축구장","f":2,"a":1,"r":"승","m":"염제훈(CM)","n":"","p":[0,1,2,6,10,11,12,14,19,20,26,27,30],"full":0},
+{"d":"2023-06-18","o":"민들레FC","v":"하남 종합운동장 보조구장A","f":1,"a":10,"r":"패","m":"이민호(수석코치)","n":"","p":[12,23],"full":0},
+{"d":"2023-07-02","o":"패션FC","v":"하남 종합운동장","f":3,"a":2,"r":"승","m":"장연호(RB)","n":"","p":[0,2],"full":0},
+{"d":"2023-07-09","o":"FC브레이커스","v":"성남 종합운동장 보조구장","f":3,"a":3,"r":"무","m":"김성열(LW)","n":"","p":[2,14,26],"full":0},
+{"d":"2023-07-23","o":"FC RUSH","v":"하남 종합운동장 보조구장B","f":7,"a":3,"r":"승","m":"정영권(LW)","n":"","p":[0,1,2,9],"full":0},
+{"d":"2023-07-30","o":"패션FC","v":"하남 종합운동장 보조구장A","f":3,"a":6,"r":"패","m":"장승호(RWB)","n":"","p":[0,2,14,19],"full":0},
+{"d":"2023-08-06","o":"FC리스펙트","v":"어린이대공원 운동장","f":3,"a":6,"r":"패","m":"함경식(ST)","n":"","p":[0,2,5,6,9,10,12,18,19,26,28,29,34,37],"full":0},
+{"d":"2023-08-13","o":"FC RUSH","v":"하남종합운동장 주경기장","f":5,"a":2,"r":"승","m":"함경식(ST)","n":"","p":[0,9,14],"full":0},
+{"d":"2023-08-20","o":"패션FC","v":"하남종합운동장 주경기장","f":1,"a":8,"r":"패","m":"정충범(GK)","n":"","p":[18,34],"full":0},
+{"d":"2023-08-27","o":"뉴신선FC","v":"남양주 안정환풋볼클럽","f":4,"a":3,"r":"승","m":"차수환(RW)","n":"","p":[3,14,18],"full":0},
+{"d":"2023-09-17","o":"FC MAN","v":"구리 시민스포츠타운","f":6,"a":2,"r":"승","m":"조태문(CM)","n":"","p":[0,3,9,14,26],"full":0},
+{"d":"2023-10-08","o":"사커21","v":"서울대학교 대운동장","f":2,"a":4,"r":"패","m":"최서형(CM)","n":"","p":[0,38],"full":0},
+{"d":"2023-10-15","o":"패션FC","v":"하남종합운동장","f":2,"a":3,"r":"패","m":"김지호(CM)","n":"","p":[0,5],"full":0},
+{"d":"2023-10-29","o":"상대 미상","v":"어린이대공원 운동장","f":3,"a":3,"r":"무","m":"장동균(RB)","n":"","p":[5,9,10,11],"full":0},
+{"d":"2023-11-05","o":"FC데시벨","v":"가천대학교 운동장","f":8,"a":3,"r":"승","m":"김종현(CB), 김지호(CM)","n":"","p":[0,1,5,8,18,26],"full":0},
+{"d":"2023-11-12","o":"화끈FC","v":"가천대학교 운동장","f":3,"a":1,"r":"승","m":"노경민(GK)","n":"","p":[8,9,25,51],"full":0},
+{"d":"2023-11-19","o":"패션FC","v":"하남 종합운동장","f":4,"a":1,"r":"승","m":"강호(ST)","n":"","p":[18],"full":0},
+{"d":"2023-11-26","o":"패션FC","v":"하남 종합운동장","f":1,"a":5,"r":"패","m":"정영권(GK)","n":"","p":[0],"full":0},
+{"d":"2023-12-03","o":"FC엘스타","v":"신내동차량기지 축구장","f":7,"a":5,"r":"승","m":"함경식(ST)","n":"","p":[1,2,3,8,9,10,12,18,19,28,37],"full":0},
+{"d":"2023-12-17","o":"순항FC","v":"가천대학교 운동장","f":11,"a":2,"r":"승","m":"강호(ST)","n":"","p":[1,9,12,18],"full":0},
+{"d":"2024-01-07","o":"성노FC","v":"구리시체육회축구장","f":4,"a":7,"r":"패","m":"김지호(CM)","n":"","p":[1,5,8],"full":0},
+{"d":"2024-01-14","o":"패션FC","v":"하남종합운동장 주경기장","f":2,"a":2,"r":"무","m":"차수환(RB)","n":"","p":[0,3,18],"full":0},
+{"d":"2024-01-21","o":"FC MAN","v":"양재공원 축구장","f":7,"a":2,"r":"승","m":"최웅현(RW)","n":"","p":[0,1,8,12],"full":0},
+{"d":"2024-01-28","o":"FC클리앙","v":"가천대학교 운동장","f":14,"a":1,"r":"승","m":"백중기(감독대행)","n":"","p":[0,2,3,5,8,9,11,12,14,15,26,33,37,38],"full":0},
+{"d":"2024-02-04","o":"FC언남","v":"가천대학교 운동장","f":3,"a":6,"r":"패","m":"김종현(CB)","n":"","p":[0,1,2,8],"full":0},
+{"d":"2024-02-11","o":"FC라이거스","v":"성남종합운동장","f":1,"a":4,"r":"패","m":"김지호(CM)","n":"","p":[5],"full":0},
+{"d":"2024-02-18","o":"FC고인돌","v":"남양주체육문화센터 b구장","f":3,"a":3,"r":"무","m":"장민수(The Best CB in the world)","n":"","p":[0,5,10],"full":0},
+{"d":"2024-03-03","o":"FC위네스","v":"황송공원","f":2,"a":4,"r":"패","m":"조태문(CM,LB)","n":"","p":[0,14,51],"full":0},
+{"d":"2024-03-31","o":"FC조루","v":"대치유수지 축구장","f":4,"a":4,"r":"무","m":"최웅현 (RW)","n":"","p":[0,1],"full":0},
+{"d":"2024-04-21","o":"TT FC","v":"남양주체육문화센터 C구장","f":5,"a":3,"r":"승","m":"정영권(LW)","n":"","p":[0,1,10,18],"full":0},
+{"d":"2024-04-28","o":"매드포사커","v":"하남종합운동장 주경기장","f":3,"a":4,"r":"패","m":"장민수(CB)","n":"","p":[0,10,18],"full":0},
+{"d":"2024-05-06","o":"FC프로미","v":"남양주체육문화센터 C구장","f":0,"a":3,"r":"패","m":"장동균(CB)","n":"","p":[11],"full":0},
+{"d":"2024-05-25","o":"GOAT FC","v":"용마폭포공원 축구장","f":3,"a":0,"r":"승","m":"장연호(CF)","n":"","p":[2,12],"full":0},
+{"d":"2024-06-01","o":"수유FC","v":"양지공원 축구장","f":2,"a":6,"r":"패","m":"손재우(LB)","n":"","p":[0,2,16],"full":0},
+{"d":"2024-06-08","o":"상대 미상","v":"동서울대학교 운동장","f":4,"a":2,"r":"승","m":"차수환(LW)","n":"","p":[3,8,17,21],"full":0},
+{"d":"2024-06-15","o":"GOAT FC","v":"용마폭포공원","f":5,"a":2,"r":"승","m":"최웅현(LW)","n":"","p":[0,1,2],"full":0},
+{"d":"2024-06-23","o":"JSB United","v":"양지배수지","f":6,"a":2,"r":"승","m":"장동균(CB)","n":"","p":[0,1,10,11,15,18],"full":0},
+{"d":"2024-07-07","o":"패션FC","v":"하남 종합운동장","f":1,"a":3,"r":"패","m":"이영섭(CB)","n":"","p":[0,1,2,7,8,10,14,15,16,25,28],"full":0},
+{"d":"2024-07-28","o":"패션FC","v":"하남 종합운동장","f":3,"a":6,"r":"패","m":"강호(LW)","n":"","p":[2,5,6,8,10,14,15,18,19,28,33,34,40],"full":0},
+{"d":"2024-08-04","o":"가일FC","v":"잠실어울림구장","f":2,"a":6,"r":"패","m":"차수환(RW, RB)","n":"","p":[0,1,2,3,5,8,10,11,14,15,18,25],"full":0},
+{"d":"2024-08-11","o":"현대고FC","v":"현대고등학교","f":8,"a":5,"r":"승","m":"김지호(CM)","n":"","p":[0,5,12,18],"full":0},
+{"d":"2024-08-18","o":"패션FC","v":"하남 종합운동장","f":1,"a":5,"r":"패","m":"이영섭(CB)","n":"","p":[5,7],"full":0},
+{"d":"2024-09-01","o":"금광중FC","v":"가천대학교","f":5,"a":3,"r":"승","m":"최서형(CM, RW)","n":"","p":[0,4,5,18,24,38],"full":0},
+{"d":"2024-09-08","o":"현대고FC","v":"현대고등학교","f":1,"a":4,"r":"패","m":"강호(CM, ST)","n":"","p":[18],"full":0},
+{"d":"2024-09-15","o":"HJ UTD","v":"황송공원","f":2,"a":5,"r":"패","m":"백중기 (CB, CM)","n":"","p":[15,17,18],"full":0},
+{"d":"2024-10-03","o":"상대 미상","v":"어린이대공원","f":0,"a":3,"r":"패","m":"손재우 (LB)","n":"","p":[16],"full":0},
+{"d":"2024-10-12","o":"세자율FC","v":"동서울대학교 운동장","f":6,"a":3,"r":"승","m":"정영권(LW)","n":"","p":[0,1,4,26],"full":0},
+{"d":"2024-10-20","o":"생마FC","v":"하남선동구장","f":0,"a":2,"r":"패","m":"강호(ST)","n":"","p":[18],"full":0},
+{"d":"2024-10-27","o":"패션FC","v":"하남종합운동장 주경기장","f":6,"a":5,"r":"승","m":"이원형(ST)","n":"","p":[0,4,11],"full":0},
+{"d":"2024-11-17","o":"SIVA FC","v":"수락산스포츠타운","f":4,"a":3,"r":"승","m":"정영권(LW,CAM)","n":"","p":[0,4],"full":0},
+{"d":"2024-11-24","o":"수유FC","v":"초안산스포츠타운","f":3,"a":3,"r":"무","m":"장민수(CB)","n":"","p":[0,10],"full":0},
+{"d":"2024-12-15","o":"성노FC","v":"구리타워 축구장","f":4,"a":6,"r":"패","m":"차수환(RM)","n":"","p":[0,2,3,18],"full":0},
+{"d":"2024-12-22","o":"패션FC","v":"하남종합운동장","f":2,"a":4,"r":"패","m":"정영권(ST)","n":"","p":[0],"full":0},
+{"d":"2024-12-29","o":"","v":"","f":null,"a":null,"r":"","m":"","n":"결과 기록 없음","p":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,19,27,29],"full":0},
+{"d":"2025-01-05","o":"","v":"","f":null,"a":null,"r":"","m":"","n":"결과 기록 없음","p":[1,3,4,7,10,11,12,14,18,28],"full":1},
+{"d":"2025-01-12","o":"성노FC","v":"구리타워 축구장","f":2,"a":6,"r":"패","m":"백중기(ST)","n":"","p":[0,1,2,3,4,5,7,9,10,12,13,15,16,19,20,27,28,29,33,40],"full":1},
+{"d":"2025-01-19","o":"패션FC","v":"하남 종합운동장 A구장","f":7,"a":2,"r":"승","m":"김종현(CM)","n":"","p":[0,1,2,3,4,5,6,7,8,10,11,14,16,17,23,40],"full":1},
+{"d":"2025-01-26","o":"성노FC","v":"구리 타워 축구장","f":6,"a":8,"r":"패","m":"이원형(ST)","n":"","p":[0,1,2,3,4,5,6,7,10,15,17,23,27,40],"full":1},
+{"d":"2025-02-02","o":"라온FC","v":"과천문원체육공원","f":4,"a":4,"r":"무","m":"장동균 (CB)","n":"","p":[0,1,2,3,4,8,9,11,12,14,16,17,18,19,20,23,25,30],"full":1},
+{"d":"2025-02-09","o":"매드포사커","v":"초안산스타디움","f":4,"a":6,"r":"패","m":"이형호 (CM)","n":"","p":[0,1,2,3,6,7,8,10,13,15,17,18,23,30],"full":1},
+{"d":"2025-02-16","o":"패션FC","v":"하남 종합운동장","f":3,"a":5,"r":"패","m":"채경준(RW)","n":"","p":[0,1,2,4,7,8,9,10,11,12,14,16,19,20,21],"full":1},
+{"d":"2025-02-23","o":"패션FC","v":"하남 종합운동장","f":2,"a":3,"r":"패","m":"이영섭(CB)","n":"경기 후 정정(PK 1골 추가)을 반영한 스코어","p":[0,1,4,6,7,8,10,12,13,14,15,16,18,22],"full":1},
+{"d":"2025-03-01","o":"상대 미상","v":"남양주 c구장","f":5,"a":6,"r":"패","m":"정영권(LW)","n":"","p":[0,1,2,5,9,10,12,13,16,17,19,20,21,27,33,41],"full":1},
+{"d":"2025-03-08","o":"FC다빈치","v":"용마폭포공원","f":1,"a":7,"r":"패","m":"이형호(CM)","n":"","p":[0,2,6,7,8,9,10,15,16,17,19,20,21,30,41],"full":1},
+{"d":"2025-03-16","o":"패션FC","v":"하남종합운동장","f":4,"a":2,"r":"승","m":"장승호(CM)","n":"","p":[0,1,2,3,5,6,7,10,12,15,16,17,19,20,41],"full":1},
+{"d":"2025-03-23","o":"패션FC","v":"하남종합운동장","f":2,"a":5,"r":"패","m":"박창환(CM)","n":"","p":[0,2,3,6,8,10,12,17,18,20,22,25,30,41],"full":1},
+{"d":"2025-04-06","o":"패션FC","v":"반포종합운동장","f":3,"a":2,"r":"승","m":"최웅현(RW)","n":"","p":[0,1],"full":0},
+{"d":"2025-04-12","o":"TR FC","v":"초안산 잔디구장","f":6,"a":6,"r":"무","m":"강호(ST)","n":"","p":[0,5,18,21],"full":0},
+{"d":"2025-04-20","o":"상대 미상","v":"서울과학기술대학교","f":2,"a":2,"r":"무","m":"","n":"결과 글 없음. 쿼터별 득실점 기록으로 계산","p":[0,4],"full":0},
+{"d":"2025-05-11","o":"상대 미상","v":"용마폭포공원","f":7,"a":1,"r":"승","m":"이형호(CM)","n":"","p":[0,1,2,4,5,6,7,8,9,10,11,15,16,17,33],"full":1},
+{"d":"2025-05-18","o":"쾌남FC","v":"노원염광운동장","f":4,"a":3,"r":"승","m":"최웅현 (RW)","n":"","p":[0,1,2,4,7,8,9,15,16,17,19],"full":1},
+{"d":"2025-06-01","o":"P.O.D FC","v":"용마폭포구장","f":1,"a":5,"r":"패","m":"장승호 (CM)","n":"","p":[0,2,3,4,7,8,9,10,12,15,16,19],"full":1},
+{"d":"2025-06-15","o":"백야FC","v":"서울대학교 대운동정","f":5,"a":8,"r":"패","m":"양현모 (CM)","n":"","p":[0,1,3,4,6,7,8,9,12,13,14,21,42,44],"full":1},
+{"d":"2025-06-29","o":"락FC","v":"서울대학교 대운동정","f":1,"a":5,"r":"패","m":"최웅현 (RW)","n":"","p":[0,1,2,3,5,6,7,10,11,12,15,19,21,29,32,45],"full":1},
+{"d":"2025-07-13","o":"패션FC","v":"하남주경기장","f":6,"a":3,"r":"승","m":"볼레로🔥","n":"","p":[0,2,3,5,6,7,8,10,11,12,15,21,22,24,30,55,56],"full":1},
+{"d":"2025-07-20","o":"위드FC","v":"하남A경기장","f":2,"a":5,"r":"패","m":"정영권(LW)","n":"","p":[0,2,3,6,7,10,15,16,19,21,22,24,27,32],"full":1},
+{"d":"2025-08-03","o":"헤르셔FC","v":"과천관문체육공원","f":3,"a":6,"r":"패","m":"정영권(LW)","n":"","p":[0,1,3,4,5,8,11,13,14,26,52,57],"full":1},
+{"d":"2025-08-10","o":"SG FC","v":"양지배수지체육공원","f":3,"a":5,"r":"패","m":"정영권(LW)","n":"","p":[0,4,6,7,8,9,14,24,25,26,30,38,58,59],"full":1},
+{"d":"2025-08-24","o":"FC MAD","v":"용마폭포공원","f":3,"a":6,"r":"패","m":"장연호(CM)","n":"","p":[0,1,2,3,4,5,6,7,9,11,12,13,15,21,23,27],"full":1},
+{"d":"2025-08-31","o":"FC발로뛰어","v":"가천대학교","f":11,"a":11,"r":"무","m":"채경준(LW,RW)","n":"","p":[0,1,2,4,5,6,7,9,16,20,21,24,38,45,60,61,62],"full":1},
+{"d":"2025-09-14","o":"TEAM 90","v":"불암산스타디움","f":5,"a":5,"r":"무","m":"김지호(CM)","n":"","p":[0,1,2,3,4,5,6,7,8,9,13,15,16,19,21],"full":1},
+{"d":"2025-09-21","o":"FC MAD","v":"불암산스타디움","f":3,"a":3,"r":"무","m":"손승목(ST)","n":"","p":[0,1,2,3,6,8,13,16,20,21,28,29],"full":1},
+{"d":"2025-10-12","o":"TT FC","v":"용마폭포공원","f":5,"a":3,"r":"승","m":"정영권(LW)","n":"","p":[0,1,6,21],"full":0},
+{"d":"2025-10-19","o":"위드FC","v":"하남주경기장","f":3,"a":4,"r":"패","m":"장연호(CM)","n":"","p":[0,2,3,4,6,7,8,9,10,13,15,16,24,46],"full":1},
+{"d":"2025-10-26","o":"JSB FC","v":"군포시민구장","f":3,"a":2,"r":"승","m":"최웅현 (RW)","n":"","p":[0,1,2,3,4,6,8,11,19,35,44,52,63],"full":1},
+{"d":"2025-11-02","o":"락FC","v":"서울과학기술대학교","f":3,"a":5,"r":"패","m":"이영섭(CB)","n":"","p":[0,1,2,4,5,6,7,8,10,12,14,22,25,29,30],"full":1},
+{"d":"2025-11-09","o":"FC MAD","v":"용마폭포공원","f":4,"a":3,"r":"승","m":"이원형(ST)","n":"","p":[0,1,2,3,4,5,6,7,12,13,15,16,20,35],"full":1},
+{"d":"2025-11-15","o":"FC RUSH","v":"하남보조경기장A","f":10,"a":7,"r":"승","m":"이원형(ST)","n":"","p":[0,1,4,5,6,8,10,12,22,24,44,46],"full":1},
+{"d":"2025-11-30","o":"성노FC","v":"구리타워 축구장","f":3,"a":2,"r":"승","m":"박주원(ST)","n":"","p":[0,1,6],"full":0},
+{"d":"2025-12-07","o":"락FC","v":"서울과학기술대학교","f":5,"a":8,"r":"패","m":"채경준(LW)","n":"","p":[0,1,2,3,4,5,6,7,8,13,16,21,22,35],"full":1},
+{"d":"2025-12-14","o":"성노FC","v":"구리타워","f":6,"a":4,"r":"승","m":"김지호(CM)","n":"","p":[0,1,2,3,4,5,6,7,8,9,11,12,13,15,20],"full":1},
+{"d":"2025-12-28","o":"FC다시","v":"황송공원","f":2,"a":5,"r":"패","m":"김지호(CM)","n":"","p":[0,1,3,4,5,6,8,11,12,19,23,25,30,64],"full":1},
+{"d":"2026-01-04","o":"FC고인돌","v":"남양주체육문화센터 C구장","f":12,"a":8,"r":"승","m":"이민호(CM)","n":"","p":[0,1,2,3,4,7,8,9,11,12,14,22,23,30,42],"full":1},
+{"d":"2026-01-10","o":"","v":"","f":null,"a":null,"r":"","m":"","n":"결과 기록 없음","p":[0,1,4,5,6,8,10,12,16,22,23,42,65],"full":1},
+{"d":"2026-01-18","o":"성노FC","v":"구리타워 축구장","f":9,"a":13,"r":"패","m":"손승목 (RB)","n":"","p":[0,1,2,4,6,8,11,12,13,20,24,30,39,66],"full":1},
+{"d":"2026-01-25","o":"FC a.one","v":"불암산스타디움","f":2,"a":2,"r":"무","m":"노경민(GK)","n":"결과 글은 “사실상 무승부”, 쿼터별 실점 합계로는 2:4","p":[0,2,5,6,7,8,12,15,20,24,25,26,27,39],"full":1},
+{"d":"2026-02-01","o":"FC대우","v":"강남세곡체육공원","f":4,"a":5,"r":"패","m":"김대현(LB)","n":"","p":[0,1,2,4,5,6,7,8,9,13,15,16,17,27],"full":1},
+{"d":"2026-02-15","o":"","v":"","f":null,"a":null,"r":"","m":"","n":"결과 기록 없음","p":[0,1,4,5,7,9,11,15,17,19,22,39,67,68],"full":1},
+{"d":"2026-02-22","o":"FC하랑","v":"하남종합운동장 주경기장","f":4,"a":4,"r":"무","m":"장동균(CB)","n":"","p":[0,1,4,5,6,7,8,9,11,13,14,16,17],"full":1},
+{"d":"2026-03-08","o":"FC UFC","v":"하남종합운동장 a구장","f":5,"a":4,"r":"승","m":"최웅현 (RW)","n":"","p":[0,1,2,3,4,5,7,13,15,17,27,28,47,48],"full":1},
+{"d":"2026-03-15","o":"성노FC","v":"구리타워","f":12,"a":9,"r":"승","m":"최웅현 (RW)","n":"","p":[0,1,4],"full":0},
+{"d":"2026-03-22","o":"패션FC","v":"하남종합운동장 주경기장","f":1,"a":4,"r":"패","m":"장동균 (LB)","n":"","p":[0,3,5,6,9,11,13,14,24,28,48,49],"full":1},
+{"d":"2026-03-29","o":"인세인FC","v":"양지배수지축구장","f":2,"a":5,"r":"패","m":"김지호 (CM)","n":"","p":[0,1,3,4,5,8,11,14,15,18,22,47],"full":1},
+{"d":"2026-04-04","o":"KD FC","v":"하남종합운동장 주경기장","f":4,"a":5,"r":"패","m":"양현모 (ST)","n":"","p":[0,3,5,7,9,13,15,25,27,28,48,53,69,70,71],"full":1},
+{"d":"2026-04-12","o":"잘차부르크FC","v":"탄천변A구장","f":1,"a":6,"r":"승","m":"정영권 (ST)","n":"스코어는 1:6이지만 결과 글에 승(버저비터 골든골)으로 기록","p":[0,1,2,3,5,6,7,8,12,13,14,15,21,24,25],"full":1},
+{"d":"2026-04-25","o":"AC 나르샤","v":"성남종합운동장","f":4,"a":2,"r":"승","m":"이형호 (CM)","n":"","p":[0,3,6,7,10,11,16,17,22,24,27,49],"full":1},
+{"d":"2026-05-10","o":"FC라이거스","v":"탄천변B구장","f":6,"a":4,"r":"승","m":"장민수(CDM)","n":"","p":[0,1,2,3,4,5,7,8,9,10,11,25,33],"full":1},
+{"d":"2026-05-17","o":"FC돌덩이","v":"황송공원","f":2,"a":3,"r":"패","m":"정영권 (LW)","n":"","p":[0,3,5,6,7,8,9,11,16,25,29,32,45,50],"full":1},
+{"d":"2026-05-24","o":"너울FC","v":"탄천변A구장","f":5,"a":4,"r":"승","m":"정영권 (LW)","n":"","p":[0,1,2,3,4,5,7,9,10,12,13,20,23,25,34,47,50],"full":1},
+{"d":"2026-05-30","o":"디즈니FC","v":"성남종합운동장","f":6,"a":5,"r":"승","m":"장연호 (CM)","n":"","p":[0,1,2,3,4,5,7,9,10,11,14,16,17,21,23],"full":1},
+{"d":"2026-06-07","o":"꿀벌FC","v":"하남종합운동장","f":7,"a":2,"r":"승","m":"이원형 (ST)","n":"","p":[0,1,2,3,4,5,6,9,11,13,15,17,23,46],"full":1},
+{"d":"2026-06-14","o":"꿀벌FC","v":"구리타워 축구장","f":6,"a":1,"r":"승","m":"이민호 (CM)","n":"","p":[0,1,3,4,5,7,10,13,15,17,23,24,43],"full":1},
+{"d":"2026-06-20","o":"FC RUSH","v":"하남감일축구장","f":5,"a":4,"r":"승","m":"김지호 (CM)","n":"","p":[0,1,3,4,5,6,7,13,22,24,35,49],"full":1},
+{"d":"2026-07-04","o":"예풋FC","v":"하남종합운동장 주경기장","f":3,"a":2,"r":"승","m":"정영권 (LW)","n":"","p":[0,1,2,3,4,6,7,9,10,11,13,16,21,27,28],"full":1},
+{"d":"2026-07-12","o":"꿀벌FC","v":"하남종합운동장 주경기장","f":6,"a":5,"r":"승","m":"차수환(RB)","n":"","p":[0,1,2,3,4,5,7,9,11,12,39,72,73],"full":1},
+{"d":"2026-07-19","o":"글리치FC","v":"하남감일축구장","f":6,"a":3,"r":"승","m":"이원형 (ST)","n":"","p":[0,1,3,4,13,14,20,22,42],"full":1},
+{"d":"2026-08-02","o":"서울팜FC","v":"반포종합운동장","f":6,"a":5,"r":"승","m":"양현모 (CM)","n":"","p":[0,1,3,9,11,13,14,17,20,22,31,53,74,75],"full":1},
+{"d":"2026-08-09","o":"FC탱고","v":"구리타워","f":4,"a":120,"r":"패","m":"","n":"결과 글 표기가 쿼터당 -30 실점. 농담으로 보여 득실 합계에서 제외","p":[0,6,22],"full":0},
+{"d":"2026-08-29","o":"올드앤뉴FC","v":"잠실유수지축구장","f":3,"a":7,"r":"패","m":"홍민우 (LB)","n":"","p":[0,4,32],"full":0},
+{"d":"2026-09-06","o":"에비뉴FC","v":"용마폭포공원","f":7,"a":4,"r":"승","m":"이원형 (ST)","n":"","p":[0,1,2,3,4,6,8,11,31,32,35,50,76],"full":1},
+{"d":"2026-09-19","o":"예풋FC","v":"하남보조경기장","f":1,"a":2,"r":"패","m":"최웅현 (CM)","n":"","p":[0,1,3,4,6,8,9,13,14,24,31,77,78,79],"full":1},
+{"d":"2026-10-04","o":"에비투FC","v":"용마폭포공원","f":9,"a":2,"r":"승","m":"최웅현 (CM, RW)","n":"","p":[0,1,3,4,5,6,11,13,14,17,20,31],"full":1},
+{"d":"2026-10-11","o":"ARC FC","v":"하남보조B경기장","f":10,"a":6,"r":"승","m":"황인주 (CM)","n":"","p":[0,1,2,3,4,6,11,12,20,29,32,35],"full":1},
+{"d":"2026-10-17","o":"KD FC","v":"하남주경기장","f":7,"a":3,"r":"승","m":"김지호 (CM)","n":"","p":[0,1,3,4,5,6,8,9,10,18,25,31,36],"full":1},
+{"d":"2026-11-01","o":"FC RUSH","v":"하남보조A경기장","f":15,"a":4,"r":"승","m":"양현모 (CM)","n":"","p":[0,1,2,3,6,9,12,13,16,22,29,31,32,36],"full":1},
+{"d":"2026-11-07","o":"FC아틀리에","v":"황송공원","f":3,"a":5,"r":"패","m":"안경수 (RW)","n":"","p":[0,3,4,6,10,11,13,16,22,24,31],"full":1},
+{"d":"2026-11-15","o":"위드FC","v":"하남보조A경기장","f":3,"a":8,"r":"패","m":"정영권 (ST)","n":"","p":[0,1,2,3,6,9,11,13,17,31,36,39,43],"full":1},
+{"d":"2026-11-22","o":"FC평화","v":"용마폭포공원","f":3,"a":2,"r":"승","m":"양현모 (CM)","n":"1·2쿼터 무효, 3·4쿼터 기준","p":[0,2,3,4,9,11,13,16,17,20,29,31,43],"full":1},
+{"d":"2026-12-05","o":"FC RUSH","v":"하남감일축구장","f":5,"a":2,"r":"승","m":"차수환 (RB)","n":"","p":[0,3,4,8,10,11,13,14,18,28,31,36],"full":1},
+{"d":"2026-12-13","o":"FC탱고","v":"구리타워축구장","f":5,"a":5,"r":"승","m":"정영권 (LW)","n":"5:5 뒤 골든볼로 승","p":[0,2,3,4,6,8,9,11,12,14,19,22,32,36,54],"full":1},
+{"d":"2026-12-20","o":"FC탱고","v":"구리타워축구장","f":15,"a":1,"r":"승","m":"이민호 (CM)","n":"","p":[0,1,2,3,4,10,12,17,21,23,31,36,43,54,80],"full":1}]};
+const {P,M}=DATA,$=i=>document.getElementById(i),YS=["2023","2024","2025","2026"];
+const G=M.filter(m=>m.r),pc=(a,b)=>b?a/b*100:0,f1=x=>x.toFixed(1),C={승:"var(--win)",무:"var(--draw)",패:"var(--loss)"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wdl=l=>({승:l.filter(m=>m.r==="승").length,무:l.filter(m=>m.r==="무").length,패:l.filter(m=>m.r==="패").length});
+const wd=d=>"일월화수목금토"[new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)).getDay()];
+const dt=d=>d.slice(2).replace(/-/g,".");
+const sign=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x).toFixed(1);
+const cls=x=>x>0?"up":x<0?"dn":"";
+const chips=(el,cur,fn)=>{el.innerHTML=["전체",...YS].map(y=>`<button data-y="${y}" aria-pressed="${y===cur}">${y}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset.y)}};
+const barH=(k,n,lab)=>["승","무","패"].filter(r=>k[r]).map(r=>`<i style="width:${k[r]/n*100}%;background:${C[r]}">${lab?k[r]:""}</i>`).join("");
+
+let yA="전체",S=[],all=false,hi=-1;
+function series(){
+  const l=G.filter(m=>yA==="전체"||m.d.startsWith(yA));let w=0,p=null;
+  S=l.map((m,i)=>{w+=m.r==="승";const c=pc(w,i+1),o={m,c,d:p===null?null:c-p,r:i>=9?l.slice(i-9,i+1).filter(x=>x.r==="승").length*10:null};p=c;return o});
+}
+function drawA(){
+  series();const l=S.map(s=>s.m),k=wdl(l),n=l.length,r=pc(k.승,n);
+  const ys=YS.map(y=>{const q=G.filter(m=>m.d.startsWith(y));return pc(wdl(q).승,q.length)});
+  if(yA==="전체")$("head").textContent=`2년 떨어지던 승률, 2026년 ${Math.round(ys[3])}%로 반등`;
+  else{const i=YS.indexOf(yA);$("head").textContent=i?`${yA}년 승률 ${f1(r)}%, 전년보다 ${Math.abs(ys[i]-ys[i-1]).toFixed(1)}%p ${ys[i]>ys[i-1]?"상승":"하락"}`:`${yA}년 승률 ${f1(r)}%`}
+  $("rate").innerHTML=`${f1(r)}<small>%</small>`;
+  $("bar").innerHTML=barH(k,n);
+  $("barK").innerHTML=["승","무","패"].map(x=>`<span style="--c:${C[x]}"><b>${k[x]}</b>${x}</span>`).join("");
+  const sc=l.filter(m=>m.f!==null&&m.a<100),t=S.slice(-10),tw=t.filter(s=>s.m.r==="승").length;
+  $("sumS").textContent=`${n}경기 (${dt(l[0].d)} ~ ${dt(l[n-1].d)}), 득점 ${sc.reduce((a,m)=>a+m.f,0)}, 실점 ${sc.reduce((a,m)=>a+m.a,0)}. 이 기간 마지막 10경기는 ${tw}승이에요.`;
+  const byY=yA==="전체",rows=byY?YS:[...new Set(l.map(m=>m.d.slice(0,7)))];let prev=null;
+  $("yrT").textContent=byY?"연도별 승무패":`${yA}년 월별 승무패`;
+  $("yrs").innerHTML=rows.map(y=>{const q=l.filter(m=>m.d.startsWith(y)),z=wdl(q),v=pc(z.승,q.length),dl=prev===null?"":`<span class="${cls(v-prev)}">${sign(v-prev)}%p</span> · `;prev=v;
+    return `<div class="yr"><b>${byY?y:+y.slice(5)+"월"}</b><div class="wdl" role="img" aria-label="${z.승}승 ${z.무}무 ${z.패}패">${barH(z,q.length,1)}</div><div class="rt"><b>${byY?f1(v):Math.round(v)}%</b><small>${byY?dl:""}${q.length}경기</small></div></div>`}).join("");
+  hi=-1;$("tip").hidden=true;all=false;line();list();
+}
+let X=()=>0;
+function line(){
+  const sv=$("line"),W=sv.clientWidth,H=290,L=40,R=52,T=12,B=28,n=S.length;if(!W)return;
+  X=i=>L+(W-L-R)*(n>1?i/(n-1):0);const Y=v=>T+(H-T-B)*(1-v/100);
+  let h=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#c8aa6e" stroke-opacity="${v===50?.45:.15}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join("");
+  let last="",lx=-99;S.forEach((s,i)=>{const k=yA==="전체"?s.m.d.slice(0,4):s.m.d.slice(5,7);if(k!==last){last=k;const x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#c8aa6e" stroke-opacity=".12"/>`;if(x-lx>34){h+=`<text x="${x}" y="${H-8}">${yA==="전체"?k:+k+"월"}</text>`;lx=x}}});
+  const path=(g,from)=>S.map((s,i)=>i<from||g(s)===null?"":`${X(i).toFixed(1)},${Y(g(s)).toFixed(1)}`).filter(Boolean).join(" ");
+  h+=`<polyline fill="none" stroke="var(--recent)" stroke-width="2" stroke-linejoin="round" points="${path(s=>s.r,9)}"/><polyline fill="none" stroke="var(--win)" stroke-width="3" stroke-linejoin="round" points="${path(s=>s.c,4)}"/>`;
+  const e=S[n-1];let y1=Y(e.c),y2=e.r===null?null:Y(e.r);
+  if(y2!==null&&Math.abs(y1-y2)<18){const mid=(y1+y2)/2,s=y1<y2?-1:1;y1=mid+s*9;y2=mid-s*9}
+  h+=`<text x="${W-R+7}" y="${y1+4}" style="fill:var(--ink);font-weight:700">${Math.round(e.c)}%</text>`+(y2===null?"":`<text x="${W-R+7}" y="${y2+4}">${e.r}%</text>`);
+  if(hi>=0){const s=S[hi],x=X(hi);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-opacity=".6"/><circle cx="${x}" cy="${Y(s.c)}" r="5" fill="var(--win)" stroke="#0f1d33" stroke-width="2"/>`+(s.r===null?"":`<circle cx="${x}" cy="${Y(s.r)}" r="5" fill="var(--recent)" stroke="#0f1d33" stroke-width="2"/>`)}
+  sv.innerHTML=h;
+}
+const score=m=>m.f===null?"점수 미상":`${m.f} : ${m.a}`;
+function hover(i){
+  hi=Math.max(0,Math.min(S.length-1,i));line();const s=S[hi],t=$("tip");t.hidden=false;
+  t.innerHTML=`<b>${f1(s.c)}%${s.d===null?"":` <span class="${cls(s.d)}" style="font-size:13px">${sign(s.d)}%p</span>`}</b>최근 10경기 ${s.r===null?"집계 전":s.r+"%"}<br>${dt(s.m.d)} ${esc(s.m.o)}<br>${score(s.m)} ${s.m.r}`;
+  const x=X(hi)+8,w=t.offsetWidth,W=t.parentNode.clientWidth;t.style.left=(x>W/2?Math.max(4,x-w-12):Math.min(W-w-4,x+12))+"px";
+}
+const sv=$("line");
+const at=e=>{const b=sv.getBoundingClientRect(),n=S.length;hover(Math.round((e.clientX-b.left-40)/(b.width-92)*(n-1)))};
+sv.addEventListener("pointermove",at);sv.addEventListener("pointerdown",at);
+sv.addEventListener("pointerleave",()=>{hi=-1;$("tip").hidden=true;line()});
+sv.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();hover(hi<0?S.length-1:hi+k)}});
+function list(){
+  const q=$("q").value.trim().toLowerCase(),r=[...S].reverse().filter(s=>!q||[s.m.o,s.m.v,s.m.m,s.m.d].join(" ").toLowerCase().includes(q)),v=all?r:r.slice(0,12);
+  $("list").tBodies[0].innerHTML=v.map(({m,c,d})=>`<tr><td>${dt(m.d)}<small>${wd(m.d)}요일</small></td><td>${esc(m.o)}<small>${esc(m.v)}${m.m?`<br>MOM ${esc(m.m)}`:""}${m.n?`<br>※ ${esc(m.n)}`:""}</small></td><td>${score(m)}<span class="r r${m.r}">${m.r}</span></td><td>${f1(c)}%<small class="${d===null?"":cls(d)}">${d===null?"첫 경기":sign(d)+"%p"}</small></td></tr>`).join("")||`<tr><td colspan="4">맞는 경기가 없어요.</td></tr>`;
+  $("more").hidden=r.length<=12;$("more").textContent=all?"접기":`${r.length}경기 모두 보기`;
+}
+$("more").onclick=()=>{all=!all;list()};$("q").oninput=list;
+chips($("yA"),yA,y=>{yA=y;drawA()});
+
+let yB="전체",mB="";
+const tot=P.map((_,i)=>M.filter(m=>m.p.includes(i)).length);
+function fillMon(){
+  const ms=yB==="전체"?[]:[...new Set(M.filter(m=>m.d.startsWith(yB)).map(m=>m.d.slice(5,7)))];
+  $("mon").innerHTML=`<option value="">${yB==="전체"?"연도를 고르면 월별로 볼 수 있어요":"모든 달"}</option>`+ms.map(m=>`<option value="${m}">${+m}월</option>`).join("");$("mon").disabled=!ms.length;mB="";
+}
+function drawB(){
+  const pre=yB==="전체"?"":mB?`${yB}-${mB}`:yB,sc=M.filter(m=>m.d.startsWith(pre)),F=sc.filter(m=>m.full),rated=F.length>0;
+  const cols=yB==="전체"?YS.map(y=>[y,y]):mB?sc.map(m=>[m.d,+m.d.slice(5,7)+"/"+ +m.d.slice(8)]):[...new Set(sc.map(m=>m.d.slice(0,7)))].map(k=>[k,+k.slice(5)+"월"]);
+  const ff=M.find(m=>m.full);
+  const rows=P.map((n,i)=>{
+    const a=F.filter(m=>m.p.includes(i)).length,seen=sc.filter(m=>m.p.includes(i)).length,first=M.find(m=>m.p.includes(i)).d;
+    const since=F.filter(m=>m.d>=first);
+    return {n,i,a,seen,rate:pc(a,F.length),first,late:rated&&!mB&&first>F[0].d&&since.length<F.length&&since.length?pc(a,since.length):null};
+  }).filter(r=>$("gst").checked||tot[r.i]>=5);
+  const on=rows.filter(r=>r.seen).sort((x,y)=>rated?y.rate-x.rate||y.seen-x.seen:y.seen-x.seen),off=rows.filter(r=>!r.seen);
+  const nm=yB==="전체"?"전체 기간":mB?`${yB}년 ${+mB}월`:`${yB}년`,top=on.slice(0,3).map(r=>`${r.n} ${rated?Math.round(r.rate)+"%":r.seen+"회"}`).join(", ");
+  $("attS").textContent=rated?`${nm}, 명단이 확인된 ${F.length}경기 기준이에요. 상위 3명은 ${top}.`:`${nm}은 명단이 글로 남아 있지 않아 참석률을 낼 수 없어요. 아래는 ${sc.length}경기 중 골·MOM·일부 명단에 이름이 나온 횟수예요.`;
+  $("att").tHead.innerHTML=`<tr><th>이름</th><th>${rated?"참석률":"이름이 나온 경기"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr>`;
+  const mx=Math.max(1,...on.map(r=>r.seen));
+  $("att").tBodies[0].innerHTML=on.map(r=>`<tr><td class="n"><b>${esc(r.n)}</b>${r.late===null?"":`<small>${dt(r.first).slice(0,5)}부터 ${Math.round(r.late)}%</small>`}</td><td class="m"><div class="mb">${rated?`<b>${Math.round(r.rate)}%</b><span><i style="width:${r.rate}%"></i></span><small>${r.a}/${F.length}</small>`:`<b>${r.seen}회</b><span><i style="width:${r.seen/mx*100}%;background:var(--draw)"></i></span>`}</div></td>${cols.map(([k])=>{
+    const q=sc.filter(m=>m.d.startsWith(k)),qf=q.filter(m=>m.full);
+    if(!qf.length){const c=q.filter(m=>m.p.includes(r.i)).length;return `<td class="c part">${c?(mB?"확인":c+"회"):"–"}</td>`}
+    const c=qf.filter(m=>m.p.includes(r.i)).length,v=c/qf.length;
+    return `<td class="c" style="background:rgba(10,168,156,${(v*.62).toFixed(2)});color:${v?"var(--ink)":"var(--soft)"}">${mB?(c?"참석":"–"):yB==="전체"?Math.round(v*100)+"%":c+"/"+qf.length}</td>`}).join("")}</tr>`).join("");
+  $("none").textContent=off.length?`이 기간에 기록이 없는 사람: ${off.map(r=>r.n).join(", ")}`:"";
+}
+$("mon").onchange=e=>{mB=e.target.value;drawB()};$("gst").onchange=drawB;
+chips($("yB"),yB,y=>{yB=y;fillMon();drawB()});
+drawA();fillMon();drawB();
+const ro=new ResizeObserver(line);ro.observe(sv);
+const route=()=>{const b=location.hash==="#attendance";$("winloss").hidden=b;$("attend").hidden=!b;document.querySelectorAll(".site nav a").forEach((a,i)=>i===+b?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)};
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
