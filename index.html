@@ -7,74 +7,76 @@
 <meta name="description" content="볼레로 FC 경기 승률, 참석률, 득점, 포메이션, MOM, 기여도 기록">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Montserrat:wght@700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#010a13;--bg2:#0a1428;--panel:#0f1d33;--gold:#c8aa6e;--goldd:#785a28;--ink:#f0e6d2;--soft:#a9a595;--win:#0aa89c;--draw:#8a93a5;--loss:#e84057;--recent:#a9802f;--teal:#0ac8b9}
+:root{color-scheme:dark;--bg:#0b0d0b;--ink:#f4f5ef;--soft:#b1b7aa;--line:#343a31;--track:#242b1e;--lime:#d7f438;--win:#d7f438;--draw:#8f9788;--loss:#454d40;--recent:#a4ab9d;--num:"Barlow Condensed","Noto Sans KR",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:linear-gradient(var(--bg2),var(--bg) 900px);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
-h2{font-size:clamp(28px,5vw,38px)}h3{font-size:22px;margin:32px 0 6px}
-.wrap{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,48px) max(3vw,16px)}
+body{margin:0;background:var(--bg);border-top:8px solid var(--lime);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.3;margin:0;word-break:keep-all}
+.ttl{font:700 clamp(60px,14vw,128px)/.88 var(--num);letter-spacing:-.01em;margin:0 0 14px}
+.wrap h1{font-size:clamp(18px,3vw,24px)!important;color:var(--soft)}
+h3{font-size:clamp(22px,3.4vw,28px);margin:44px 0 8px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,5vw,56px) max(3vw,16px)}
 p{margin:6px 0 0;max-width:44em}.s{color:var(--soft);font-size:14px}
-.frame{background:linear-gradient(var(--panel),#091428);border:1px solid var(--goldd)}
+.frame{border-block:1px solid var(--line)}
 button,select,input{font:inherit;color:inherit;min-height:44px}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;align-items:center}
-.chips button,.chips select,.more{background:#0a1428;border:1px solid var(--goldd);padding:0 16px;font-weight:700}
-.chips button[aria-pressed=true]{background:var(--gold);color:#010a13;border-color:var(--gold)}
-.chips label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.chips input{accent-color:var(--teal);width:20px;min-height:20px;height:20px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;align-items:center}
+.chips button,.chips select,.more{background:var(--track);border:0;padding:0 18px;font-weight:700}
+.chips button{font:700 20px/1 var(--num)}
+.chips button:hover,.more:hover{background:var(--line)}
+.chips button[aria-pressed=true]{background:var(--lime);color:var(--bg)}
+.chips label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.chips input{accent-color:var(--lime);width:20px;min-height:20px;height:20px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end;margin-top:22px}
-.top b.big{font-family:"Black Han Sans";font-weight:400;font-size:clamp(64px,13vw,112px);line-height:.9;color:var(--ink);font-variant-numeric:tabular-nums}
-.top b.big small{font-size:.45em;color:var(--gold)}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end;margin-top:36px}
+.top b.big{font:800 clamp(110px,24vw,220px)/.78 var(--num);letter-spacing:-.02em;color:var(--lime);font-variant-numeric:tabular-nums}
+.top b.big small{font-size:.5em}
 .wdl{display:flex;gap:2px;height:22px}.wdl i{display:block}
-.wdl i:first-child{border-radius:4px 0 0 4px}.wdl i:last-child{border-radius:0 4px 4px 0}
 .keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:8px}
-.keys span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-1px}
+.keys b{font:700 26px/1 var(--num);margin-right:3px}.keys span::before{content:"";display:inline-block;width:12px;height:12px;background:var(--c);margin-right:7px;vertical-align:-1px}
 .keys.ln span::before{height:3px;width:18px;vertical-align:4px}
 .plot{position:relative;margin-top:10px;padding:14px 8px 6px}
 .plot svg{display:block;width:100%;height:290px;touch-action:pan-y}
 .plot text{fill:var(--soft);font-size:13px;font-family:"Noto Sans KR",sans-serif}
-.tip{position:absolute;pointer-events:none;background:#010a13;border:1px solid var(--gold);padding:8px 12px;font-size:13px;line-height:1.5;width:max-content;max-width:230px;z-index:3;top:10px}
-.tip b{font-size:16px;display:block}
-.yr{display:grid;grid-template-columns:54px minmax(0,1fr) 122px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #c8aa6e22}
-.yr>b{font-size:16px}.yr .wdl{height:26px}.yr .wdl i{font-style:normal;font-size:13px;font-weight:700;color:#010a13;text-align:center;line-height:26px;overflow:hidden}
-.yr .rt{text-align:right;white-space:nowrap;line-height:1.25}.yr .rt b{font-size:20px;font-variant-numeric:tabular-nums}.yr .rt small{display:block;font-size:13px;color:var(--soft)}
-.up{color:#3fd9cd}.dn{color:#ff7d8d}
+.tip{position:absolute;pointer-events:none;background:var(--track);border-top:3px solid var(--lime);padding:8px 12px;font-size:13px;line-height:1.5;width:max-content;max-width:230px;z-index:3;top:10px}
+.tip b{font:700 24px/1.2 var(--num);display:block}
+.yr{display:grid;grid-template-columns:54px minmax(0,1fr) 122px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.yr>b{font:700 22px/1 var(--num);color:var(--soft)}.yr .wdl{height:26px}.yr .wdl i{font-style:normal;font:700 18px/26px var(--num);color:var(--bg);text-align:center;overflow:hidden}.wdl i:last-child{color:var(--ink)}.wdl i:only-child{color:inherit}
+.yr .rt{text-align:right;white-space:nowrap;line-height:1.25}.yr .rt b{font:700 28px/1 var(--num);font-variant-numeric:tabular-nums}.yr .rt small{display:block;font-size:13px;color:var(--soft)}
+.up{color:var(--lime)}.dn{color:var(--soft)}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-th{font-size:13px;color:var(--gold);text-align:left;font-weight:700;white-space:nowrap}
-th,td{padding:9px 8px;border-bottom:1px solid #c8aa6e22;vertical-align:top}
+th{font-size:13px;color:var(--soft);text-align:left;font-weight:700;white-space:nowrap}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 #list td:nth-child(1),#list td:nth-child(3){white-space:nowrap}
 #list td small{display:block;color:var(--soft);font-size:13px;line-height:1.45}
-#list td:nth-child(n+3),#list th:nth-child(n+3){text-align:right}
-.r{display:inline-block;width:24px;text-align:center;font-weight:900;font-size:13px;color:#010a13;border-radius:3px;margin-left:8px}
-.r승{background:var(--win)}.r무{background:var(--draw)}.r패{background:var(--loss)}
+#list td:nth-child(3),#list td:nth-child(4){font:700 22px/1.25 var(--num)}#list td:nth-child(2){font-weight:700}#list td:nth-child(2) small{font-weight:400}#list td:nth-child(4) small{font-size:16px}#list td:nth-child(n+3),#list th:nth-child(n+3){text-align:right}
+.r{display:inline-block;width:24px;text-align:center;font:800 13px/22px "Noto Sans KR",sans-serif;color:var(--bg);margin-left:8px;vertical-align:2px}
+.r승{background:var(--win)}.r무{background:var(--draw)}.r패{background:var(--loss);color:var(--ink)}
 .more{width:100%;margin-top:12px}
-@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}#list td,#list th{padding-inline:5px;font-size:14px}}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:20px}.chips button{padding:0 4px;flex:1}.chips select{width:100%}.mb small{display:none}#list td,#list th{padding-inline:5px;font-size:14px}}
 </style>
 <style>
-.site{background:#010a13;border-bottom:1px solid var(--goldd);position:sticky;top:0;z-index:5}
-.site>div{max-width:980px;margin:0 auto;padding:10px max(3vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}
-.brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 clamp(21px,4vw,28px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;padding-bottom:8px}
-.brand svg{width:34px;height:40px;flex:none}
-.site nav{display:flex;gap:4px}
-.site nav a{color:var(--soft);text-decoration:none;font-weight:700;padding:10px 14px;min-height:46px;border-bottom:3px solid transparent}
-.site nav a[aria-current]{color:var(--ink);border-color:var(--gold)}
-.site nav a{white-space:nowrap}@media(max-width:700px){.site nav{width:100%}.site nav a{flex:auto;text-align:center;padding-inline:3px}}
+.site{display:contents}
+.brand{max-width:980px;margin:0 auto;padding:20px max(3vw,16px) 16px;display:flex;justify-content:space-between;align-items:center}
+.brand b{display:block;font:700 clamp(23px,4vw,32px)/1.15 Montserrat,sans-serif}.brand span{color:var(--lime);font-weight:700;font-size:clamp(16px,2.4vw,20px)}
+.logo{height:clamp(76px,12vw,112px);width:auto;flex:none}
+.site nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+.site nav>div{max-width:980px;margin:0 auto;padding:0 max(3vw,16px);display:flex;gap:clamp(4px,3vw,30px);justify-content:space-between}
+.site nav a{color:var(--soft);text-decoration:none;font-weight:700;font-size:clamp(14px,2.2vw,17px);white-space:nowrap;padding:12px 0;min-height:48px;border-bottom:4px solid transparent}
+.site nav a:hover{color:var(--ink)}.site nav a[aria-current]{color:var(--lime);border-color:var(--lime)}
+@media(min-width:700px){.site nav>div{justify-content:flex-start}}
 [hidden]{display:none!important}
 </style>
-<header class="site"><div>
-  <div class="brand"><svg viewBox="0 0 46 54" aria-hidden="true"><path d="M3 4h40v22c0 14-9 22-20 26C12 48 3 40 3 26Z" fill="#111" stroke="#c8aa6e" stroke-width="3"/><path d="M12 8v34M23 8v40M34 8v34" stroke="#d4142f" stroke-width="5"/><circle cx="23" cy="26" r="11" fill="#c8aa6e" stroke="#111" stroke-width="2"/><text x="23" y="31" text-anchor="middle" font-family="Black Han Sans" font-size="15" fill="#111">B</text></svg>볼레로 FC 전력분석실</div>
-  <nav aria-label="메뉴"><a href="#record">승률</a><a href="#attendance">참석률</a><a href="#goals">득점</a><a href="#formation">포메이션</a><a href="#mom">MOM</a><a href="#impact">기여도</a></nav>
-</div></header>
+<header class="site"><div class="brand"><div><b>BOLERO FC</b><span>전력분석실</span></div><svg class="logo" viewBox="0 0 314 500" role="img" aria-label="볼레로 FC 엠블럼"><path fill="var(--lime)" fill-rule="evenodd" d="M110 136l0 318 46 46 1 0 33-33 15-17 0-39-50 48-14-13 1-287-13-5-7-5-8-7zM1 122l-1 1 0 221 93 92 1-199-12-9 11-6 1-2 1-98zM32 229l1 0 28 28 1 111-31-31zM32 152l29 1 0 62-1 1-28-28zM312 122l-93 0 0 316 4-3 28-30 1-144 28-29 0 142 33-32 0-127-10-7 10-11zM280 154l0 37-26 26-1-10-1-53 7-1zM154 64l-8 1-9 3-6 4-7 7-5 6-3 6-2 8-1 11 1 7 4 10 4 5 7 7 7 5 7 3 10 2 9 0 7-1 12-5 6-5 5-5 7-12 2-8 0-9-1-8-2-6-5-9-5-5-8-6-7-3-10-3zM167 144l-3 1-8 0-8-1-1-1 1-2 12 1 5-1zM175 128l-2 4-8 8-4 1-11-1-6-4-5-6 1-1 7-11 14 0 6-1zM117 106l3 2 1 8 4 6-2 4-5-8-1-6zM197 106l0 6-2 9-3 5-2-4 3-5 1-9zM186 95l4 5 3 6-1 11-2 4-3 2-8 5-2 0-3-2-6-9 2-5 4-13 2-1zM128 95l12 3 0 1 1 7 5 11-8 12-12-6-1-2-4-11 0-4 4-7zM156 75l0 11-10 6-6 5-11-4 2-12 5-5 6-3 3 0 10 1zM158 75l6-2 6-1 9 5 4 4 3 13-1 1-11 3-6-5-10-6zM142 72l-12 8-1 0 6-6 5-2zM171 71l1 0 5 2 9 6-2 1-6-4-6-4zM314 49l-98-1-216 1 0 27 1 30 101 1 2-10 3-9 4-8 6-8 6-7 9-6 9-4 12-2 10 0 9 3 8 3 9 6 9 10 5 9 3 7 2 14 105 1zM4 53l30 0-1 50-29 0 0-1zM219 53l33 0-1 48-33 0 0-47zM66 53l30 0 1 0-1 50-1 1-30-1 0-47zM284 52l27 1-2 49-27 0 1-49zM83 2l0 37 15 0 0-7-4 0-1-1-1-29zM2 2l0 37 12 0 7-1 2-2 1-3-1-10-2-3-2-1 3-2 1-2 0-7-1-2-3-3-3-1zM12 22l3 1 0 8-2 2-2-1 0-9zM12 8l1 0 2 2 0 5-2 1-2 0 0-7zM151 1l0 37 9 0 0-15 1-2 2 1 0 1 0 15 9 0 0-15-2-3-3-1 3-1 2-3 0-4-1-6-3-3-3-1zM161 7l2 2 0 6-1 1-2-1 0-7zM117 1l0 37 16 0 0-7-7 0-1-7 1-1 6 0 0-7-6 0-1-1 0-6 1-1 6 0 0-7zM255 1l0 37 10 0 0-15 5-1 0-7-5 0 0-7 6 0 0-7zM52 1l-6 2-3 5-1 22 1 4 4 4 3 1 7 0 3-1 4-5 0-22 0-4-3-4-4-2zM53 7l1 0 1 2 0 23-1 2-2-2 0-24zM200 0l-5 2-4 5 0 24 1 3 3 4 4 1 6 0 4-2 3-5 0-24-1-4-4-3zM201 7l2 1 1 22-2 3-2-1 0-24zM298 0l-5 2-4 5 0 24 2 4 2 2 4 1 6 0 4-1 3-3 1-4 0-7-8 0-1 8-1 2-2-1-1-24 2-2 2 2 1 9 8-1 0-7-1-5-3-2-4-2z"/></svg></div>
+<nav aria-label="메뉴"><div><a href="#record">승률</a><a href="#attendance">참석률</a><a href="#goals">득점</a><a href="#formation">포메이션</a><a href="#mom">MOM</a><a href="#impact">기여도</a></div></nav></header>
 <main>
 <section id="winloss"><div class="wrap">
-  <h1 style="font-size:clamp(32px,6vw,50px)" id="head"></h1>
+  <div class="ttl" lang="en">TEAM RECORD</div><h1 style="font-size:clamp(32px,6vw,50px)" id="head"></h1>
   <div class="chips" id="yA" role="group" aria-label="전적 기간"></div>
   <div class="top"><b class="big" id="rate"></b><div><div class="wdl" id="bar"></div><div class="keys" id="barK"></div><p class="s" id="sumS"></p></div></div>
   <h3>승률 변화</h3>
@@ -83,27 +85,26 @@ th,td{padding:9px 8px;border-bottom:1px solid #c8aa6e22;vertical-align:top}
   <p class="s">승률은 무승부를 포함한 전체 경기 수로 나눈 값이에요. 누적 승률은 5경기째부터 그렸어요.</p>
   <h3 id="yrT"></h3><div id="yrs"></div>
   <h3>경기 목록</h3>
-  <div class="chips" style="margin:8px 0"><input id="q" type="search" aria-label="경기 검색" placeholder="상대, 구장, MOM 검색" style="width:min(100%,320px);background:#0a1428;border:1px solid var(--goldd);padding:0 14px;height:44px"></div>
+  <div class="chips" style="margin:8px 0"><input id="q" type="search" aria-label="경기 검색" placeholder="상대, 구장, MOM 검색" style="width:min(100%,320px);background:var(--track);border:0;padding:0 14px;height:44px"></div>
   <table id="list"><thead><tr><th>날짜</th><th>상대</th><th>스코어</th><th>누적 승률</th></tr></thead><tbody></tbody></table>
   <button class="more" id="more"></button>
 </div></section>
 
 <style>
-#attend{background:#010a13}
-#att{border-collapse:separate;border-spacing:0 2px}
+#att,.rk{border-collapse:separate;border-spacing:0}#att td,.rk td{border-bottom:1px solid var(--line)!important;height:54px}#att td:first-child b,.rk td:first-child b{font-size:clamp(17px,2.6vw,21px);font-weight:700}#att td.c,.rk td{font:700 20px/1.2 var(--num)}.rk td b{font-family:"Noto Sans KR",sans-serif}
 #att th,#att td{border:0;padding:6px 8px;vertical-align:middle}
-#att th:first-child,#att td:first-child{position:sticky;left:0;background:#010a13;z-index:1;white-space:nowrap}
+#att th:first-child,#att td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;white-space:nowrap}
 #att td.n b{display:block;line-height:1.3}#att td.n small{font-size:13px;color:var(--soft);line-height:1.2}
 #att td.m{min-width:150px;width:32%}
-.mb{display:flex;align-items:center;gap:8px}.mb b{width:44px;text-align:right;flex:none}.mb span{flex:1;height:12px;background:#ffffff12;border-radius:0 4px 4px 0}.mb i{display:block;height:100%;background:var(--win);border-radius:0 4px 4px 0}.mb small{color:var(--soft);font-size:13px;width:42px;flex:none;text-align:right}
+.mb{display:flex;align-items:center;gap:8px}.mb b{width:52px;text-align:right;flex:none;font:700 24px/1 var(--num)!important}.mb span{flex:1;height:12px;background:var(--track)}.mb i{display:block;height:100%;background:var(--lime)}.mb small{color:var(--soft);font:600 16px/1 var(--num);width:46px;flex:none;text-align:right}
 #att td.c,#att th.c{text-align:center;white-space:nowrap;min-width:46px}
-#att td.c{font-size:14px;border-left:2px solid #010a13}
-#att td.part{color:var(--soft);background:repeating-linear-gradient(135deg,#ffffff0d 0 4px,#0000 4px 8px)}
+#att td.c{border-left:2px solid var(--bg)}
+#att td.part{color:var(--soft);background:repeating-linear-gradient(135deg,#ffffff0c 0 4px,#0000 4px 8px)}
 @media(max-width:560px){#att td.m{min-width:0;width:auto}.mb span{display:none}#att th,#att td{padding-inline:5px}#att td.c,#att th.c{min-width:42px}.mb b{width:40px}.yr{grid-template-columns:42px minmax(0,1fr) 116px;gap:8px}}
-.note{border-top:1px solid var(--goldd);margin-top:28px;padding-top:16px}.note li{margin:6px 0}.note ul{padding-left:20px;margin:8px 0 0;font-size:15px;color:#cfc8b6}
+.note{border-top:1px solid var(--line);margin-top:28px;padding-top:16px}.note li{margin:6px 0}.note ul{padding-left:20px;margin:8px 0 0;font-size:15px;color:var(--soft)}
 </style>
 <section id="attend"><div class="wrap">
-  <h2>개인별 참석률</h2>
+  <div class="ttl" lang="en">APPEARANCES</div><h1>개인별 참석률</h1>
   <div class="chips" id="yB" role="group" aria-label="참석 기간"></div>
   <div class="chips" style="margin-top:8px"><select id="mon" aria-label="월"></select><label><input type="checkbox" id="gst">게스트·단기 참가자 포함</label></div>
   <p id="attS" style="margin:16px 0 10px"></p>
@@ -118,24 +119,24 @@ th,td{padding:9px 8px;border-bottom:1px solid #c8aa6e22;vertical-align:top}
     <li>2026년 12월 22일 오후 2시 32분에 저장한 대화 기준이에요.</li></ul></div>
 </div></section>
 <style>
-.rk{border-collapse:separate;border-spacing:0 2px}
+.no{display:inline-block;width:1.7em;font:700 24px/1 var(--num);color:var(--soft)}.rk tr:first-child .no,.rk tr:first-child td b{color:var(--lime)}
 .rk th,.rk td{border:0;padding:6px 8px;vertical-align:middle}
-.rk th:first-child,.rk td:first-child{position:sticky;left:0;background:#020c18;z-index:1;white-space:nowrap}
-.rk td:nth-child(2){min-width:130px;width:32%}.rk .c{text-align:center;white-space:nowrap;min-width:44px;font-size:14px}
-.rk .mb i{background:var(--gold)}.rk .mb b{width:62px;white-space:nowrap}h1,h2{word-break:keep-all}
-.fm{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:20px 0;border-bottom:1px solid #c8aa6e33}
+.rk th:first-child,.rk td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;white-space:nowrap}
+.rk td:nth-child(2){min-width:130px;width:32%}.rk .c{text-align:center;white-space:nowrap;min-width:44px}
+.rk .mb b{width:74px;white-space:nowrap}
+.fm{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
 .fm svg{width:100%;height:auto;display:block}.fm .wdl{height:26px;margin:10px 0 4px}
-.fm h3{margin:0;font-size:30px}.fm h3 b{float:right;color:var(--gold)}
-@media(max-width:560px){.rk td:nth-child(2){min-width:0;width:auto}.rk th,.rk td{padding-inline:5px}.fm{grid-template-columns:104px minmax(0,1fr);gap:14px}.fm h3{font-size:25px}}
+.fm h3{margin:0;font:800 clamp(38px,7vw,60px)/1 var(--num)}.fm h3 b{float:right;color:var(--lime)}
+@media(max-width:560px){.rk td:nth-child(2){min-width:0;width:auto}.rk th,.rk td{padding-inline:5px}.fm{grid-template-columns:104px minmax(0,1fr);gap:14px}.fm h3{font-size:36px}}
 </style>
-<section id="goalV" hidden><div class="wrap"><h1 id="gH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="gY" role="group" aria-label="득점 기간"></div><p id="gS" style="margin:16px 0 10px"></p><div class="scroll"><table class="rk" id="gT"></table></div>
+<section id="goalV" hidden><div class="wrap"><div class="ttl" lang="en">TOP SCORERS</div><h1 id="gH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="gY" role="group" aria-label="득점 기간"></div><p id="gS" style="margin:16px 0 10px"></p><div class="scroll"><table class="rk" id="gT"></table></div>
 <div class="note"><ul><li>결과 글에 적힌 득점자를 센 값이에요. 어시스트는 기록이 없어요.</li><li>2025년 9월 21일 결과 글의 “골대 0.5골”도 적힌 대로 더해서 소수점이 있어요.</li><li>이름 없이 “용병”으로 적힌 골과 상대 자책골은 순위에서 빼고 따로 적었어요.</li></ul></div></div></section>
-<section id="formV" hidden><div class="wrap"><h1 id="fH" style="font-size:clamp(30px,5.6vw,46px)"></h1><p id="fS" style="margin:16px 0 0"></p><div id="fL"></div>
+<section id="formV" hidden><div class="wrap"><div class="ttl" lang="en">FORMATION</div><h1 id="fH" style="font-size:clamp(30px,5.6vw,46px)"></h1><p id="fS" style="margin:16px 0 0"></p><div id="fL"></div>
 <h3>4-3-3의 연도별 승률</h3><p class="s">같은 4-3-3인데도 해마다 승률이 크게 달라요. 승률 변화를 포메이션만으로 설명하기는 어려워요.</p><div id="fY"></div>
 <div class="note"><ul><li>포메이션은 라인업 글의 줄 배치(공격, 미드필더, 수비)로 판단했어요. 라인업이 사진으로만 올라온 경기는 빠져요.</li><li>쿼터마다 달랐던 날은 가장 많이 쓴 포메이션으로 넣었어요.</li><li>2023·2024년은 1쿼터 라인업만 남은 경기가 많아서 경기 중에 바뀌었을 수 있어요.</li><li>쿼터 기록은 그 포메이션으로 나선 쿼터의 득실점만 모은 값이에요.</li></ul></div></div></section>
-<section id="momV" hidden><div class="wrap"><h1 id="mH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="mY" role="group" aria-label="MOM 기간"></div><p id="mS" style="margin:16px 0 10px"></p><div class="scroll"><table class="rk" id="mT"></table></div>
+<section id="momV" hidden><div class="wrap"><div class="ttl" lang="en">MOM AWARDS</div><h1 id="mH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="mY" role="group" aria-label="MOM 기간"></div><p id="mS" style="margin:16px 0 10px"></p><div class="scroll"><table class="rk" id="mT"></table></div>
 <div class="note"><ul><li>결과 글의 MOM을 센 값이에요. 두 명이 함께 뽑힌 날은 각각 1회로 셌어요.</li></ul></div></div></section>
-<section id="impV" hidden><div class="wrap"><h1 id="iH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="iY" role="group" aria-label="기여도 기간"></div>
+<section id="impV" hidden><div class="wrap"><div class="ttl" lang="en">IMPACT</div><h1 id="iH" style="font-size:clamp(30px,5.6vw,46px)"></h1><div class="chips" id="iY" role="group" aria-label="기여도 기간"></div>
 <h3>수비 기여도</h3><p class="s">수비수·골키퍼로 나온 쿼터의 팀 실점</p><table class="rk im" id="iD"></table>
 <h3>출전 효과</h3><p class="s">나온 쿼터의 팀 득점과 실점, 쿼터당 평균</p><table class="rk im" id="iE"></table>
 <p class="s" style="margin-top:18px">라인업 글 기준의 팀 성적이라 개인 실력과는 다를 수 있어요. 10경기 이상 나온 선수 중 수비 15쿼터, 출전 20쿼터 이상만 넣었어요.</p></div></section>
@@ -326,14 +327,14 @@ let X=()=>0;
 function line(){
   const sv=$("line"),W=sv.clientWidth,H=290,L=40,R=52,T=12,B=28,n=S.length;if(!W)return;
   X=i=>L+(W-L-R)*(n>1?i/(n-1):0);const Y=v=>T+(H-T-B)*(1-v/100);
-  let h=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#c8aa6e" stroke-opacity="${v===50?.45:.15}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join("");
-  let last="",lx=-99;S.forEach((s,i)=>{const k=yA==="전체"?s.m.d.slice(0,4):s.m.d.slice(5,7);if(k!==last){last=k;const x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#c8aa6e" stroke-opacity=".12"/>`;if(x-lx>34){h+=`<text x="${x}" y="${H-8}">${yA==="전체"?k:+k+"월"}</text>`;lx=x}}});
+  let h=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-opacity="${v===50?1:.6}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join("");
+  let last="",lx=-99;S.forEach((s,i)=>{const k=yA==="전체"?s.m.d.slice(0,4):s.m.d.slice(5,7);if(k!==last){last=k;const x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-opacity=".6"/>`;if(x-lx>34){h+=`<text x="${x}" y="${H-8}">${yA==="전체"?k:+k+"월"}</text>`;lx=x}}});
   const path=(g,from)=>S.map((s,i)=>i<from||g(s)===null?"":`${X(i).toFixed(1)},${Y(g(s)).toFixed(1)}`).filter(Boolean).join(" ");
   h+=`<polyline fill="none" stroke="var(--recent)" stroke-width="2" stroke-linejoin="round" points="${path(s=>s.r,9)}"/><polyline fill="none" stroke="var(--win)" stroke-width="3" stroke-linejoin="round" points="${path(s=>s.c,4)}"/>`;
   const e=S[n-1];let y1=Y(e.c),y2=e.r===null?null:Y(e.r);
   if(y2!==null&&Math.abs(y1-y2)<18){const mid=(y1+y2)/2,s=y1<y2?-1:1;y1=mid+s*9;y2=mid-s*9}
   h+=`<text x="${W-R+7}" y="${y1+4}" style="fill:var(--ink);font-weight:700">${Math.round(e.c)}%</text>`+(y2===null?"":`<text x="${W-R+7}" y="${y2+4}">${e.r}%</text>`);
-  if(hi>=0){const s=S[hi],x=X(hi);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-opacity=".6"/><circle cx="${x}" cy="${Y(s.c)}" r="5" fill="var(--win)" stroke="#0f1d33" stroke-width="2"/>`+(s.r===null?"":`<circle cx="${x}" cy="${Y(s.r)}" r="5" fill="var(--recent)" stroke="#0f1d33" stroke-width="2"/>`)}
+  if(hi>=0){const s=S[hi],x=X(hi);h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-opacity=".6"/><circle cx="${x}" cy="${Y(s.c)}" r="5" fill="var(--win)" stroke="var(--bg)" stroke-width="2"/>`+(s.r===null?"":`<circle cx="${x}" cy="${Y(s.r)}" r="5" fill="var(--recent)" stroke="var(--bg)" stroke-width="2"/>`)}
   sv.innerHTML=h;
 }
 const score=m=>m.f===null?"점수 미상":`${m.f} : ${m.a}`;
@@ -379,7 +380,7 @@ function drawB(){
     const q=sc.filter(m=>m.d.startsWith(k)),qf=q.filter(m=>m.full);
     if(!qf.length){const c=q.filter(m=>m.p.includes(r.i)).length;return `<td class="c part">${c?(mB?"확인":c+"회"):"–"}</td>`}
     const c=qf.filter(m=>m.p.includes(r.i)).length,v=c/qf.length;
-    return `<td class="c" style="background:rgba(10,168,156,${(v*.62).toFixed(2)});color:${v?"var(--ink)":"var(--soft)"}">${mB?(c?"참석":"–"):yB==="전체"?Math.round(v*100)+"%":c+"/"+qf.length}</td>`}).join("")}</tr>`).join("");
+    return `<td class="c" style="background:rgba(215,244,56,${(v*.9).toFixed(2)});color:${v>.6?"var(--bg)":v?"var(--ink)":"var(--soft)"}">${mB?(c?"참석":"–"):yB==="전체"?Math.round(v*100)+"%":c+"/"+qf.length}</td>`}).join("")}</tr>`).join("");
   $("none").textContent=off.length?`이 기간에 기록이 없는 사람: ${off.map(r=>r.n).join(", ")}`:"";
 }
 $("mon").onchange=e=>{mB=e.target.value;drawB()};$("gst").onchange=drawB;
@@ -398,14 +399,14 @@ function rank(f,id,u,word){
     const next=rows.filter(r=>r.v<mx).slice(0,3).map(r=>`${r.n} ${r.v}${u}`).join(", ");
     $(id+"S").textContent=(next?`다음은 ${next} 순이에요.`:"")+(f==="g"?` 용병 ${sum(l,f,-1)}골, 상대 자책골 ${sum(l,f,-2)}골은 따로 셌어요.`:"");
     let rk=0;
-    $(id+"T").innerHTML=`<thead><tr><th>순위</th><th>${f==="g"?"득점":"MOM"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr></thead><tbody>`+rows.map((r,i)=>{if(!i||rows[i-1].v!==r.v)rk=i+1;return `<tr><td>${rk}. <b>${esc(r.n)}</b></td><td><div class="mb"><b>${r.v}${u}</b><span><i style="width:${r.v/mx*100}%"></i></span>${f==="g"?`<small>${r.d}경기</small>`:""}</div></td>${cols.map(([k])=>{const v=sum(l.filter(m=>m.d.startsWith(k)),f,r.i);return `<td class="c"${v?"":' style="color:var(--soft)"'}>${v||"–"}</td>`}).join("")}</tr>`}).join("")+"</tbody>";
+    $(id+"T").innerHTML=`<thead><tr><th>순위</th><th>${f==="g"?"득점":"MOM"}</th>${cols.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr></thead><tbody>`+rows.map((r,i)=>{if(!i||rows[i-1].v!==r.v)rk=i+1;return `<tr><td><span class="no">${String(rk).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td><div class="mb"><b>${r.v}${u}</b><span><i style="width:${r.v/mx*100}%"></i></span>${f==="g"?`<small>${r.d}경기</small>`:""}</div></td>${cols.map(([k])=>{const v=sum(l.filter(m=>m.d.startsWith(k)),f,r.i);return `<td class="c"${v?"":' style="color:var(--soft)"'}>${v||"–"}</td>`}).join("")}</tr>`}).join("")+"</tbody>";
   };
   chips($(id+"Y"),"전체",draw);draw("전체");
 }
 rank("g","g","골","최다 득점");rank("w","m","회","최다 MOM");
 const XF={"2023-05-21":"4-2-3-1","2023-05-29":"4-2-3-1","2023-06-11":"4-2-3-1","2023-08-06":"4-2-3-1","2023-12-03":"4-2-3-1","2024-01-28":"4-2-3-1","2024-07-07":"4-2-3-1","2024-07-28":"4-4-2","2024-08-04":"4-2-3-1","2025-01-12":"4-2-3-1","2025-11-09":"4-4-2"},QF={"4-2-3-1":[15,4,2,9,8,16],"4-4-2":[7,2,2,3,7,7],"4-3-3":[246,92,67,87,300,273]};
 const FL={};G.forEach(m=>{const k=XF[m.d]||(m.full?"4-3-3":"");if(k)(FL[k]=FL[k]||[]).push(m)});
-const pitch=k=>{const L=[1,...k.split("-").map(Number)];return `<svg viewBox="0 0 120 150" role="img" aria-label="${k} 배치"><rect x="1" y="1" width="118" height="148" rx="4" fill="#0c3b38" stroke="#c8aa6e"/><path d="M1 75H119M38 149V130H82V149M38 1V20H82V1" fill="none" stroke="#f0e6d2" stroke-opacity=".35"/><circle cx="60" cy="75" r="15" fill="none" stroke="#f0e6d2" stroke-opacity=".35"/>${L.map((n,i)=>Array.from({length:n},(_,j)=>`<circle cx="${120*(j+1)/(n+1)}" cy="${138-i*(116/(L.length-1))}" r="6" fill="${i?"#c8aa6e":"#f0e6d2"}"/>`).join("")).join("")}</svg>`};
+const pitch=k=>{const L=[1,...k.split("-").map(Number)];return `<svg viewBox="0 0 120 150" role="img" aria-label="${k} 배치"><rect x="1" y="1" width="118" height="148" fill="#151a11" stroke="var(--line)"/><path d="M1 75H119M38 149V130H82V149M38 1V20H82V1" fill="none" stroke="var(--soft)" stroke-opacity=".4"/><circle cx="60" cy="75" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".4"/>${L.map((n,i)=>Array.from({length:n},(_,j)=>`<circle cx="${120*(j+1)/(n+1)}" cy="${138-i*(116/(L.length-1))}" r="6" fill="${i?"var(--lime)":"var(--ink)"}"/>`).join("")).join("")}</svg>`};
 const fr=Object.entries(FL).sort((a,b)=>b[1].length-a[1].length);
 {const l=FL["4-3-3"],r=Math.round(pc(wdl(l).승,l.length));$("fH").textContent=`주력은 4-3-3, ${l.length}경기 승률 ${r}%`;
 $("fS").textContent=`숫자만 보면 4-4-2가 50%로 가장 높지만 ${FL["4-4-2"].length}경기뿐이라 비교하기 어려워요. 10경기 이상 쓴 포메이션은 4-3-3 하나예요.`;}
@@ -418,8 +419,8 @@ const imp=y=>{
   const E=R.filter(r=>r.v[1]>=20).map(r=>({n:r.n,f:r.v[2]/r.v[1],a:r.v[3]/r.v[1]})).sort((a,b)=>b.f-b.a-a.f+a.a).slice(0,10);
   const nm=y==="전체"?"2025~2026년":y+"년",df=x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(2);
   $("iH").textContent=`${nm} 수비 1위 ${D[0].n}, 출전 효과 1위 ${E[0].n}`;
-  $("iD").innerHTML=`<thead><tr><th>순위</th><th>무실점 쿼터</th><th>쿼터당 실점</th></tr></thead><tbody>`+D.map((r,i)=>`<tr><td>${i+1}. <b>${esc(r.n)}</b></td><td>${f1(r.c)}%</td><td>${r.a.toFixed(2)}</td></tr>`).join("")+"</tbody>";
-  $("iE").innerHTML=`<thead><tr><th>순위</th><th>득점</th><th>실점</th><th>득실차</th></tr></thead><tbody>`+E.map((r,i)=>`<tr><td>${i+1}. <b>${esc(r.n)}</b></td><td>${r.f.toFixed(2)}</td><td>${r.a.toFixed(2)}</td><td class="${cls(r.f-r.a)}">${df(r.f-r.a)}</td></tr>`).join("")+"</tbody>";
+  $("iD").innerHTML=`<thead><tr><th>순위</th><th>무실점 쿼터</th><th>쿼터당 실점</th></tr></thead><tbody>`+D.map((r,i)=>`<tr><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${f1(r.c)}%</td><td>${r.a.toFixed(2)}</td></tr>`).join("")+"</tbody>";
+  $("iE").innerHTML=`<thead><tr><th>순위</th><th>득점</th><th>실점</th><th>득실차</th></tr></thead><tbody>`+E.map((r,i)=>`<tr><td><span class="no">${String(i+1).padStart(2,"0")}</span><b>${esc(r.n)}</b></td><td>${r.f.toFixed(2)}</td><td>${r.a.toFixed(2)}</td><td class="${cls(r.f-r.a)}">${df(r.f-r.a)}</td></tr>`).join("")+"</tbody>";
 };
 chips($("iY"),"전체",imp);$("iY").querySelectorAll('[data-y="2023"],[data-y="2024"]').forEach(b=>b.remove());imp("전체");
 const VW=["winloss","attend","goalV","formV","momV","impV"],HS=["#record","#attendance","#goals","#formation","#mom","#impact"];
